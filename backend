@@ -1,0 +1,235 @@
+#include <iostream>
+#include <vector>
+#include <fstream> // biblioteca para salvar as vendas
+#include <string>
+
+using namespace std;
+
+struct Produto {
+    int codigo;
+    string nome;
+    float preco;
+    int estoque;
+};
+
+struct ItemCarrinho {
+    Produto produto;
+    int quantidade;
+    float subtotal;
+};
+
+int main() {
+    int opcao;
+    vector<Produto> produtos; 
+
+    do {
+        cout << "\n----- Caixa de Supermercado -----\n";
+        cout << "1 - Cadastrar produto\n";
+        cout << "2 - Listar produtos\n";
+        cout << "3 - Iniciar venda\n";
+        cout << "0 - Sair\n";
+        cout << "Opcao: ";
+        cin >> opcao;
+
+        switch (opcao) {
+
+            case 1: {
+                Produto p;
+
+                cout << "\n=== CADASTRO DE PRODUTO ===\n";
+                cout << "Codigo: ";
+                cin >> p.codigo;
+
+                cin.ignore();
+                cout << "Nome: ";
+                getline(cin, p.nome);
+
+                cout << "Preco: ";
+                cin >> p.preco;
+
+                cout << "Estoque: ";
+                cin >> p.estoque;
+
+                produtos.push_back(p);
+
+                cout << "Produto cadastrado com sucesso!\n";
+                break;
+            }
+
+            case 2:
+                cout << "\n--- LISTA DE PRODUTOS ---\n";
+
+                if (produtos.empty()) {
+                    cout << "Nenhum produto cadastrado.\n";
+                } else {
+                    cout << "Codigo | Produto | Preco | Estoque\n";
+                    cout << "-----------------------------------\n";
+
+                    for (int i = 0; i < produtos.size(); i++) {
+                        cout << produtos[i].codigo << " | ";
+                        cout << produtos[i].nome << " | ";
+                        cout << produtos[i].preco << " | ";
+                        cout << produtos[i].estoque << "\n";
+                    }
+                }
+                break;
+
+            case 3: {
+                vector<ItemCarrinho> carrinho;
+                int codigo, quantidade;
+                char continuar;
+
+                do {
+                    cout << "\nCodigo do produto: ";
+                    cin >> codigo;
+
+                    bool encontrado = false;
+
+                    for (int i = 0; i < produtos.size(); i++) {
+                        if (produtos[i].codigo == codigo) {
+
+                            cout << "Produto: " << produtos[i].nome << "\n";
+                            cout << "Preco: " << produtos[i].preco << "\n";
+                            cout << "Quantidade: ";
+                            cin >> quantidade;
+
+                            if (quantidade > produtos[i].estoque) {
+                                cout << "Estoque insuficiente!\n";
+                            } else {
+                                ItemCarrinho item;
+                                item.produto = produtos[i];
+                                item.quantidade = quantidade;
+                                item.subtotal = quantidade * produtos[i].preco;
+
+                                carrinho.push_back(item);
+                                produtos[i].estoque -= quantidade;
+
+                                cout << "Produto adicionado ao carrinho!\n";
+                            }
+
+                            encontrado = true;
+                            break;
+                        }
+                    }
+
+                    if (!encontrado) {
+                        cout << "Produto nao encontrado!\n";
+                    }
+
+                    cout << "Adicionar outro produto? (s/n): ";
+                    cin >> continuar;
+
+                } while (continuar == 's' || continuar == 'S');
+
+                float total = 0;
+                cout << "\n--- ITENS NO CARRINHO ---\n";
+
+                for (int i = 0; i < carrinho.size(); i++) {
+                    cout << carrinho[i].produto.nome << " x "
+                         << carrinho[i].quantidade
+                         << " = " << carrinho[i].subtotal << "\n";
+                    total += carrinho[i].subtotal;
+                }
+
+                cout << "Total: " << total << "\n";
+
+                int forma;
+                float valorPago, troco = 0;
+                bool pagamentoConcluido = false;
+
+                while (!pagamentoConcluido) {
+                    cout << "\n--- PAGAMENTO ---\n";
+                    cout << "1 - Dinheiro\n";
+                    cout << "2 - Cartao\n";
+                    cout << "3 - Pix\n";
+                    cout << "0 - Cancelar venda\n";
+                    cout << "Escolha: ";
+                    cin >> forma;
+
+                    if (forma == 0) {
+                        cout << "Venda cancelada.\n";
+                        break;
+                    }
+
+                    if (forma == 1) {
+                        cout << "Valor pago: ";
+                        cin >> valorPago;
+
+                        if (valorPago < total) {
+                            cout << "Valor insuficiente! Escolha outra forma.\n";
+                        } else {
+                            troco = valorPago - total;
+                            pagamentoConcluido = true;
+                        }
+
+                    } else if (forma == 2) {
+                        cout << "Pagamento no cartao aprovado.\n";
+                        pagamentoConcluido = true;
+
+                    } else if (forma == 3) {
+                        cout << "Pagamento via Pix aprovado.\n";
+                        pagamentoConcluido = true;
+
+                    } else {
+                        cout << "Forma invalida!\n";
+                    }
+                }
+
+                if (pagamentoConcluido) {
+                    cout << "\n--- CUPOM FISCAL ---\n";
+                    cout << "SUPERMERCADO(Loja)\n";
+                    cout << "-------------------\n";
+
+                    for (int i = 0; i < carrinho.size(); i++) {
+                        cout << carrinho[i].produto.nome << " x "
+                             << carrinho[i].quantidade
+                             << " = " << carrinho[i].subtotal << "\n";
+                    }
+
+                    cout << "TOTAL: " << total << "\n";
+
+                    if (forma == 1) {
+                        cout << "Pagamento: Dinheiro\n";
+                        cout << "Troco: " << troco << "\n";
+                    } else if (forma == 2) {
+                        cout << "Pagamento: Cartao\n";
+                    } else if (forma == 3) {
+                        cout << "Pagamento: Pix\n";
+                    }
+
+                    cout << "Venda finalizada com sucesso!\n";
+
+                    ofstream arquivo("data/vendas.txt", ios::app);
+
+                    if (arquivo.is_open()) {
+                        for (int i = 0; i < carrinho.size(); i++) {
+                            arquivo << "2026-02-28" << ";"
+                                    << carrinho[i].produto.nome << ";"
+                                    << carrinho[i].quantidade << ";"
+                                    << carrinho[i].subtotal << ";";
+
+                            if (forma == 1) arquivo << "DINHEIRO";
+                            else if (forma == 2) arquivo << "CARTAO";
+                            else if (forma == 3) arquivo << "PIX";
+
+                            arquivo << "\n";
+                        }
+                        arquivo.close();
+                    }
+                }
+
+                break;
+            }
+
+            case 0:
+                cout << "Saindo do sistema...\n";
+                break;
+
+            default:
+                cout << "Opcao invalida!\n";
+        }
+
+    } while (opcao != 0);
+
+    return 0;
+}

@@ -1,0 +1,47 @@
+# relatorios.py que analisa as vendas dos produtos
+
+from collections import defaultdict
+
+arquivo = "../data/vendas.txt"
+
+total_faturado = 0.0
+vendas_produto = defaultdict(int)
+quantidade_produto = defaultdict(int)
+formas_pagamento = defaultdict(int)
+
+try:
+    with open(arquivo, "r", encoding="utf-8") as f:
+        for linha in f:
+            linha = linha.strip()
+            if not linha:
+                continue
+
+            data, produto, quantidade, total, pagamento = linha.split(";")
+
+            quantidade = int(quantidade)
+            total = float(total)
+
+            total_faturado += total
+            vendas_produto[produto] += total
+            quantidade_produto[produto] += quantidade
+            formas_pagamento[pagamento] += 1
+
+except FileNotFoundError:
+    print("Arquivo de vendas nao encontrado.")
+    exit()
+
+print("\n=== RELATORIO DE VENDAS ===\n")
+
+print(f"Total faturado: R$ {total_faturado:.2f}\n")
+
+print("Vendas por produto:")
+for produto, valor in vendas_produto.items():
+    print(f"- {produto}: R$ {valor:.2f}")
+
+print("\nQuantidade vendida por produto:")
+for produto, qtd in quantidade_produto.items():
+    print(f"- {produto}: {qtd} unidades")
+
+print("\nFormas de pagamento:")
+for forma, qtd in formas_pagamento.items():
+    print(f"- {forma}: {qtd} vendas")

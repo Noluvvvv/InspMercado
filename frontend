@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard de Vendas</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f4f6f9;
+    margin:0;
+}
+
+header{
+    background:#2c3e50;
+    color:white;
+    padding:20px;
+}
+
+.container{
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin:10px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+}
+
+table{
+    width:100%;
+    border-collapse: collapse;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Dashboard - Supermercado</h1>
+</header>
+
+<div class="container">
+
+<div class="grid">
+
+<div class="card">
+<h3>Total faturado</h3>
+<p id="faturado">R$ 0</p>
+</div>
+
+<div class="card">
+<h3>Produtos vendidos</h3>
+<ul id="produtos"></ul>
+</div>
+
+<div class="card">
+<h3>Formas de pagamento</h3>
+<ul id="pagamentos"></ul>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+fetch("relatorio.json")
+.then(res => res.json())
+.then(data => {
+
+document.getElementById("faturado").innerText =
+"R$ " + data.total_faturado
+
+let listaProdutos = document.getElementById("produtos")
+
+for (let p in data.vendas_produto){
+let li = document.createElement("li")
+li.innerText = p + " - R$ " + data.vendas_produto[p]
+listaProdutos.appendChild(li)
+}
+
+let listaPag = document.getElementById("pagamentos")
+
+for (let p in data.formas_pagamento){
+let li = document.createElement("li")
+li.innerText = p + " - " + data.formas_pagamento[p]
+listaPag.appendChild(li)
+}
+
+})
+
+</script>
+
+</body>
+</html>
